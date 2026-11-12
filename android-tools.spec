@@ -1,6 +1,6 @@
 Name: android-tools
 Version: 37.0.0p1
-Release: 1
+Release: 2
 # https://android.googlesource.com/platform/system/core
 Source0: https://github.com/nmeum/android-tools/releases/download/%{version}/android-tools-%{version}.tar.xz
 # Not officially supported, but very useful for working
