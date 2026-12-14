@@ -1,6 +1,6 @@
 Name: android-tools
-Version: 37.0.0p1
-Release: 3
+Version: 37.0.1
+Release: 1
 # https://android.googlesource.com/platform/system/core
 Source0: https://github.com/nmeum/android-tools/releases/download/%{version}/android-tools-%{version}.tar.xz
 # Not officially supported, but very useful for working
@@ -13,12 +13,14 @@ Source1: abootimg-20181011.tar.xz
 Source2: skales-20180909.tar.xz
 Source3: https://src.fedoraproject.org/rpms/android-tools/raw/rawhide/f/51-android.rules
 Source4: https://src.fedoraproject.org/rpms/android-tools/raw/rawhide/f/adb.service
+Source5: https://github.com/nmeum/android-tools/releases/download/%{version}/android-tools-%{version}-vendor.tar.xz
 Patch0: 0001-Fix-extraction-of-stage2-image.patch
 Summary: Tools for working with/on Android
 URL: https://android.googlesource.com/
 License: Apache 2.0
 Group: Development/Tools
 BuildRequires: pkgconfig(protobuf)
+BuildRequires: cmake(Corrosion)
 BuildRequires: cmake(absl)
 BuildRequires: cmake(fmt)
 BuildRequires: pkgconfig(libbrotlicommon)
@@ -52,18 +54,12 @@ append2simg -- A tool to append to a sparse image
 %prep
 %autosetup -p1 -a 1
 tar xf %{S:2}
-# clang 23 no longer sees uint8_t via transitive headers.
-# Do not use -include cstdint globally: that pulls _GNU_SOURCE before
-# posix_strerror_r.cpp can #undef it, so GNU strerror_r (char *) wins.
-grep -q cstdint vendor/libbase/hex.cpp || sed -i '1i#include <cstdint>' vendor/libbase/hex.cpp
-grep -q cstdint vendor/libziparchive/include/ziparchive/zip_writer.h || \
-	sed -i '1i#include <cstdint>' vendor/libziparchive/include/ziparchive/zip_writer.h
+tar xf %{S:5}
 
-# Rust mDNS pulls crates that are not in this tarball. Leave it off.
 %cmake -G Ninja \
 	-DBUILD_SHARED_LIBS:BOOL=OFF \
 	-DBUILD_STATIC_LIBS:BOOL=ON \
-	-DANDROID_TOOLS_ADB_ENABLE_MDNS:BOOL=OFF
+	-DANDROID_TOOLS_ADB_ENABLE_MDNS:BOOL=ON
 
 %build
 %ninja_build -C build
